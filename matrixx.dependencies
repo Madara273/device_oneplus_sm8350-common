@@ -14,7 +14,7 @@
   {
     "repository": "Sakura.MTX-OP9-Pro",
     "target_path": "kernel/oneplus/sm8350",
-    "revision": "Sakura.MTX-23.2"
+    "revision": "Sakura.MTX-24.0"
   },
   {
     "repository": "vendor_sony_dolby",
