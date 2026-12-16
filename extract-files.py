@@ -19,7 +19,7 @@ from extract_utils.main import (
 
 namespace_imports = [
     'device/oneplus/sm8350-common',
-    'hardware/oplus',
+    'hardware/oneplus/sm8350-oplus',
     'hardware/pixelworks/interfaces',
     'hardware/qcom-caf/sm8350',
     'hardware/qcom-caf/wlan',
