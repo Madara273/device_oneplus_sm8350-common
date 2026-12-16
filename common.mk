@@ -149,7 +149,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.fingerprint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.fingerprint.xml
 
-$(call soong_config_set,surfaceflinger,udfps_lib,//hardware/oplus:libudfps_extension.oplus)
+$(call soong_config_set,surfaceflinger,udfps_lib,//hardware/oneplus/sm8350-oplus:libudfps_extension.oplus)
 
 # FOD
 TARGET_HAS_UDFPS := true
@@ -225,8 +225,8 @@ PRODUCT_COPY_FILES += \
 $(call soong_config_set_bool,stagefright,target_disable_thumbnail_block_model,true)
 
 # Overlays
-$(call inherit-product, hardware/oplus/overlay/generic/generic.mk)
-$(call inherit-product, hardware/oplus/overlay/qssi/qssi.mk)
+$(call inherit-product, hardware/oneplus/sm8350-oplus/overlay/generic/generic.mk)
+$(call inherit-product, hardware/oneplus/sm8350-oplus/overlay/qssi/qssi.mk)
 
 DEVICE_PACKAGE_OVERLAYS += \
     $(LOCAL_PATH)/overlay-lineage
@@ -305,7 +305,7 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/google/interfaces \
     hardware/google/pixel \
     hardware/lineage/interfaces/power-libperfmgr \
-    hardware/oplus \
+    hardware/oneplus/sm8350-oplus \
     hardware/pixelworks/interfaces \
     hardware/qcom-caf/common/libqti-perfd-client
 
@@ -339,7 +339,7 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.telephony.ims.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.ims.xml \
     frameworks/native/data/etc/android.software.sip.voip.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.sip.voip.xml
 
-$(call inherit-product, hardware/oplus/oplus-fwk/oplus-fwk.mk)
+$(call inherit-product, hardware/oneplus/sm8350-oplus/oplus-fwk/oplus-fwk.mk)
 
 # Thermal HAL
 PRODUCT_PACKAGES += \
@@ -395,7 +395,7 @@ PRODUCT_COPY_FILES += \
 
 # VINTF
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
-    hardware/oplus/vintf/device_framework_matrix.xml \
+    hardware/oneplus/sm8350-oplus/vintf/device_framework_matrix.xml \
     hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml
 DEVICE_MATRIX_FILE := hardware/qcom-caf/common/compatibility_matrix.xml
 DEVICE_MANIFEST_FILE := $(LOCAL_PATH)/vintf/manifest.xml

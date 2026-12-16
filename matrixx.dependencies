@@ -1,7 +1,8 @@
 [
   {
     "repository": "hardware_oplus",
-    "target_path": "hardware/oplus"
+    "target_path": "hardware/oneplus/sm8350-oplus",
+    "revision": "matrixx-sakura"
   },
   {
     "repository": "vendor_oneplus_sm8350-common",
