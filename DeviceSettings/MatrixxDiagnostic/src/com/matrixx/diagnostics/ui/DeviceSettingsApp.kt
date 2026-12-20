@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.WifiTethering
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,7 +51,7 @@ import com.android.axion.compose.preferences.ClickablePreference
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.axion.compose.preferences.PreferenceGroupScope
 import com.android.axion.compose.preferences.SwitchPreference
-import com.android.axion.compose.scaffold.AxionScaffold
+import com.matrixx.diagnostics.ui.components.EngineScaffold
 import com.android.axion.compose.theme.AxionTheme
 import com.matrixx.diagnostics.R
 import com.matrixx.diagnostics.data.CpuCollector
@@ -60,6 +61,7 @@ import com.matrixx.diagnostics.data.KernelChoice
 import com.matrixx.diagnostics.data.KernelControls
 import com.matrixx.diagnostics.data.VibrationControls
 import com.matrixx.diagnostics.data.VibrationStrength
+import com.matrixx.diagnostics.data.WifiMonitorStatus
 import com.matrixx.diagnostics.ui.components.SparklineChart
 import com.matrixx.diagnostics.ui.components.StatCard
 import com.matrixx.diagnostics.ui.components.StatRow
@@ -80,17 +82,25 @@ private data class Capabilities(
 )
 
 @Composable
-fun DeviceSettingsApp(onClose: () -> Unit, openSakuraUpdates: Boolean = false) {
+fun DeviceSettingsApp(
+    onClose: () -> Unit,
+    openSakuraUpdates: Boolean = false,
+    openWifiMonitor: Boolean = false
+) {
     var showDiagnostics by rememberSaveable { mutableStateOf(false) }
+    var showWifiMonitor by rememberSaveable { mutableStateOf(openWifiMonitor) }
     var updatesOpen by rememberSaveable { mutableStateOf(openSakuraUpdates) }
     BackHandler(showDiagnostics) { showDiagnostics = false }
     AxionTheme {
-        if (showDiagnostics) {
+        if (showWifiMonitor) {
+            WifiMonitorScreen(onClose = { showWifiMonitor = false })
+        } else if (showDiagnostics) {
             DiagnosticsApp(onBack = { showDiagnostics = false })
         } else {
             DeviceSettingsScreen(
                 onClose, onDiagnostics = { showDiagnostics = true },
-                onSakuraUpdates = { updatesOpen = true }
+                onSakuraUpdates = { updatesOpen = true },
+                onWifiMonitor = { showWifiMonitor = true }
             )
             if (updatesOpen) SakuraUpdatesDialog { updatesOpen = false }
         }
@@ -101,7 +111,8 @@ fun DeviceSettingsApp(onClose: () -> Unit, openSakuraUpdates: Boolean = false) {
 private fun DeviceSettingsScreen(
     onClose: () -> Unit,
     onDiagnostics: () -> Unit,
-    onSakuraUpdates: () -> Unit
+    onSakuraUpdates: () -> Unit,
+    onWifiMonitor: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -139,10 +150,9 @@ private fun DeviceSettingsScreen(
     }
 
     val release = remember { Os.uname().release }
-    AxionScaffold(
+    EngineScaffold(
         title = stringResource(R.string.device_dashboard_title),
-        onBackClick = onClose,
-        collapsedByDefault = false
+        onBackClick = onClose
     ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
@@ -157,12 +167,28 @@ private fun DeviceSettingsScreen(
                 onSwitchChange = { control, value -> change { control.write(context, value) } },
                 onVibrationChange = { quarters -> change { VibrationControls.write(context, quarters) } }
             )
-            SystemControls(capabilities, release, !pending) { choice, option ->
+            SystemControls(capabilities, release, !pending, onWifiMonitor) { choice, option ->
                 change { KernelControls.apply(choice, option) }
             }
             ToolsMenu(onDiagnostics, onSakuraUpdates)
         }
     }
+}
+
+@Composable
+private fun WifiMonitorPreference(status: WifiMonitorStatus, onOpen: () -> Unit) {
+    ClickablePreference(
+        title = stringResource(R.string.device_wifi_monitor),
+        summary = if (status.active && status.frequency != null) {
+            stringResource(R.string.device_wifi_monitor_details, status.frequency)
+        } else {
+            stringResource(R.string.device_wifi_monitor_menu_summary)
+        },
+        icon = Icons.Default.WifiTethering,
+        iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+        iconBackgroundColor = MaterialTheme.colorScheme.secondaryContainer,
+        onClick = onOpen
+    )
 }
 
 @Composable
@@ -322,8 +348,10 @@ private fun SystemControls(
     capabilities: Capabilities?,
     release: String,
     enabled: Boolean,
+    onWifiMonitor: () -> Unit,
     onChange: (KernelChoice, String) -> Unit
 ) {
+    val monitor = rememberWifiMonitorStatus()
     DeviceSection(R.string.device_group_system) {
         item {
             BasePreference(
@@ -351,6 +379,9 @@ private fun SystemControls(
                     )
                 }
             }
+        }
+        if (monitor.supported) {
+            item { WifiMonitorPreference(monitor, onWifiMonitor) }
         }
     }
 }

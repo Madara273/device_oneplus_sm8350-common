@@ -300,7 +300,7 @@ internal fun SakuraUpdatesDialog(onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun PickerDialog(
+internal fun PickerDialog(
     title: String,
     icon: ImageVector,
     onDismiss: () -> Unit,
@@ -368,7 +368,7 @@ private fun PickerDialog(
 }
 
 @Composable
-private fun PickerRow(
+internal fun PickerRow(
     title: String,
     modifier: Modifier = Modifier,
     summary: String? = null,

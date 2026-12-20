@@ -21,7 +21,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.matrixx.diagnostics.service.SakuraUpdateJob
+import com.matrixx.diagnostics.service.WifiMonitorService
 import com.matrixx.diagnostics.ui.DeviceSettingsApp
+import com.matrixx.diagnostics.data.WifiMonitorControls
 
 class DiagnosticsActivity : ComponentActivity() {
 
@@ -29,10 +31,15 @@ class DiagnosticsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         SakuraUpdateJob.schedule(this)
+        if (WifiMonitorControls.hasSession(this) &&
+            WifiMonitorControls.state() != "active" && !WifiMonitorControls.transitioning) {
+            WifiMonitorControls.setEnabled(this, false)
+        }
         setContent {
             DeviceSettingsApp(
                 onClose = ::finish,
-                openSakuraUpdates = intent.action == SakuraUpdateJob.ACTION_SHOW_RELEASES
+                openSakuraUpdates = intent.action == SakuraUpdateJob.ACTION_SHOW_RELEASES,
+                openWifiMonitor = intent.action == WifiMonitorService.ACTION_SHOW_MONITOR
             )
         }
     }

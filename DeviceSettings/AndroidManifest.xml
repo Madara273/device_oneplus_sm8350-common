@@ -19,7 +19,7 @@
           xmlns:tools="http://schemas.android.com/tools"
           android:sharedUserId="android.uid.system"
           package="org.lineageos.device.DeviceSettings"
-          android:versionCode="1"
+          android:versionCode="4"
           android:versionName="1.0" >
 
     <uses-permission android:name="android.permission.INJECT_EVENTS"/>
