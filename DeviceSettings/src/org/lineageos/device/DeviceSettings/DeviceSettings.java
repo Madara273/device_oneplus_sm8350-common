@@ -181,7 +181,7 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
         } else if (preference == mVibratorStrengthPreference) {
             int value = Integer.parseInt(newValue.toString());
             SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(getContext());
-            sharedPrefs.edit().putInt(KEY_VIBSTRENGTH, value).commit();
+            sharedPrefs.edit().putInt(KEY_VIBSTRENGTH, value).remove("vib_strength_fine").commit();
             Utils.writeValue(FILE_LEVEL, String.valueOf(value));
             mVibrator.vibrate(testVibrationPattern, -1);
             return true;
@@ -266,11 +266,19 @@ public class DeviceSettings extends SettingsBasePreferenceFragment
     }
 
     public static void restoreVibStrengthSetting(Context context) {
-        if (Utils.fileWritable(FILE_LEVEL)) {
-            SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(context);
-            int value = sharedPrefs.getInt(KEY_VIBSTRENGTH,
-                Integer.parseInt(Utils.getFileValue(FILE_LEVEL, DEFAULT)));
-            Utils.writeValue(FILE_LEVEL, String.valueOf(value));
+        final String fineLevel = "/sys/class/leds/vibrator/level_fine";
+        final String legacyLevel = Utils.fileWritable(FILE_LEVEL)
+                ? FILE_LEVEL : "/sys/class/leds/vibrator/level";
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+
+        if (prefs.contains("vib_strength_fine") && Utils.fileWritable(fineLevel)) {
+            int quarters = Math.max(4, Math.min(12, prefs.getInt("vib_strength_fine", 12)));
+            Utils.writeValue(fineLevel, String.valueOf(quarters));
+            if (String.valueOf(quarters).equals(Utils.getFileValue(fineLevel, ""))) return;
+        }
+        if (prefs.contains(KEY_VIBSTRENGTH) && Utils.fileWritable(legacyLevel)) {
+            int level = Math.max(1, Math.min(3, prefs.getInt(KEY_VIBSTRENGTH, 3)));
+            Utils.writeValue(legacyLevel, String.valueOf(level));
         }
     }
 

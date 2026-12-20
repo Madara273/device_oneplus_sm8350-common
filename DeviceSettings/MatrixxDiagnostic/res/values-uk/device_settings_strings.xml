@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_sakura">Оновлення ядра Sakura</string>
+    <string name="device_diagnostics">Діагностика</string>
+    <string name="device_back">Назад</string>
+    <string name="device_edge">Зняти обмеження дотиків біля країв</string>
+    <string name="device_edge_summary">Покращує роботу кількох дотиків біля країв у іграх. Можливі випадкові дотики.</string>
+    <string name="device_game">Підвищена чутливість дотику</string>
+    <string name="device_game_summary">Покращує відгук дотику в іграх і може збільшити витрату заряду.</string>
+    <string name="device_fast_charge">Швидке заряджання через USB 2.0</string>
+    <string name="device_fast_charge_summary">Дозволити заряджання струмом до 900 мА в режимі USB 2.0.</string>
+    <string name="device_vibration_strength">Сила вібрації</string>
+    <string name="device_vibration_level">%1$s / 3</string>
+    <string name="device_kernel_version">Поточне ядро</string>
+    <string name="device_io_scheduler">Планувальник I/O (%1$s)</string>
+    <string name="device_apply_error">Не вдалося застосувати зміну</string>
+    <string name="device_release_download">Завантажити архів ядра</string>
+    <string name="device_release_empty">Немає доступних архівів ядра</string>
+    <string name="device_release_retry">Повторити завантаження списку версій</string>
+    <string name="device_group_hardware">Пристрій</string>
+    <string name="device_group_system">Система</string>
+    <string name="device_group_tools">Обслуговування</string>
+    <string name="device_sakura_menu_summary">Перегляд і завантаження збірок ядра</string>
+    <string name="device_diagnostics_menu_summary">Заряд, температури та продуктивність</string>
+    <string name="device_live_clocks">Частоти наживо</string>
+    <string name="device_cpu_peak">Найшвидше ядро CPU</string>
+    <string name="device_active_algorithms">Активні алгоритми</string>
+    <string name="device_tcp_short">Алгоритм TCP</string>
+    <string name="device_io_short">Планувальник I/O</string>
+    <string name="device_clock_mhz">%1$d МГц</string>
+    <string name="device_download">Завантажити</string>
+    <string name="device_io_disk_count">Накопичувачів: %1$d</string>
+    <string name="device_close">Закрити</string>
+    <string name="device_sakura_new_release">Вийшов новий реліз ядра Sakura</string>
+    <string name="device_sakura_archive_count">Архівів: %1$d</string>
+</resources>

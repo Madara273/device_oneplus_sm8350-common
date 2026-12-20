@@ -22,6 +22,7 @@ import android.app.Dialog;
 import android.app.DialogFragment;
 import android.app.Fragment;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -35,6 +36,14 @@ public class DeviceSettingsActivity extends CollapsingToolbarBaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Intent diagnostics = new Intent().setClassName(getPackageName(),
+                "com.matrixx.diagnostics.DiagnosticsActivity");
+        if (getPackageManager().resolveActivity(diagnostics, 0) != null) {
+            startActivity(diagnostics);
+            finish();
+            return;
+        }
+
 
         getSupportFragmentManager().beginTransaction().replace(com.android.settingslib.collapsingtoolbar.R.id.content_frame,
                 new DeviceSettings()).commit();

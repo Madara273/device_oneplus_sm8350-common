@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_dashboard_title" translatable="false">Matrixx Engine</string>
+    <string name="device_sakura">Sakura kernel updates</string>
+    <string name="device_diagnostics">Diagnostics</string>
+    <string name="device_back">Back</string>
+    <string name="device_edge">Unlimit edge touch</string>
+    <string name="device_edge_summary">Improves multi-touch near the edges in games. May allow accidental touches.</string>
+    <string name="device_game">Hyper touch</string>
+    <string name="device_game_summary">Improves touch response in games and may increase battery use.</string>
+    <string name="device_fast_charge">USB 2.0 fast charge</string>
+    <string name="device_fast_charge_summary">Allow charging at up to 900 mA in USB 2.0 mode.</string>
+    <string name="device_vibration_strength">Vibration strength</string>
+    <string name="device_vibration_level">%1$s / 3</string>
+    <string name="device_kernel_version">Running kernel</string>
+    <string name="device_io_scheduler">I/O scheduler (%1$s)</string>
+    <string name="device_apply_error">Could not apply the change</string>
+    <string name="device_release_download">Download kernel archive</string>
+    <string name="device_release_empty">No kernel archives available</string>
+    <string name="device_release_retry">Retry loading releases</string>
+    <string name="device_group_hardware">Hardware</string>
+    <string name="device_group_system">System</string>
+    <string name="device_group_tools">Tools</string>
+    <string name="device_sakura_menu_summary">Browse and download kernel builds</string>
+    <string name="device_diagnostics_menu_summary">Battery, temperatures and performance</string>
+    <string name="device_live_clocks">Live frequencies</string>
+    <string name="device_cpu_peak">Fastest CPU core</string>
+    <string name="device_active_algorithms">In use</string>
+    <string name="device_tcp_short">TCP congestion control</string>
+    <string name="device_io_short">I/O scheduler</string>
+    <string name="device_clock_mhz">%1$d MHz</string>
+    <string name="device_download">Download</string>
+    <string name="device_io_disk_count">Storage devices: %1$d</string>
+    <string name="device_close">Close</string>
+    <string name="device_sakura_new_release">New Sakura kernel release</string>
+    <string name="device_sakura_archive_count">Archives: %1$d</string>
+</resources>

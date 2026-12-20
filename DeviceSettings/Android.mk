@@ -37,6 +37,11 @@ LOCAL_STATIC_ANDROID_LIBRARIES := \
     androidx.core_core \
     androidx.preference_preference
 
+ifeq ($(TARGET_DEVICE),lemonadep)
+LOCAL_STATIC_ANDROID_LIBRARIES += MatrixxDiagnostic
+LOCAL_REQUIRED_MODULES += privapp-permissions-matrixxdiagnostic
+endif
+
 LOCAL_STATIC_JAVA_LIBRARIES := \
     org.lineageos.platform.internal
 
