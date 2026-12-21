@@ -320,7 +320,12 @@ do
 	    echo 50 > $qoslat/mem_latency/ratio_ceil
 	done
 done
-echo N > /sys/module/lpm_levels/parameters/sleep_disabled
+# Enable deeper CPU idle states after boot on either kernel.
+if [ -e /sys/devices/system/cpu/qcom_lpm/parameters/sleep_disabled ]; then
+	echo 0 > /sys/devices/system/cpu/qcom_lpm/parameters/sleep_disabled
+else
+	echo N > /sys/module/lpm_levels/parameters/sleep_disabled
+fi
 echo s2idle > /sys/power/mem_sleep
 configure_memory_parameters
 
