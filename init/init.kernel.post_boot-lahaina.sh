@@ -373,6 +373,18 @@ do
 	    echo 50 > $qoslat/mem_latency/ratio_ceil
 	done
 done
+
+# Move the display and GPU interrupts away from CPU0. Their numbers depend on
+# the kernel, so find them by name.
+for irq in /proc/irq/*/msm_drm
+do
+	[ -d $irq ] && echo 2 > ${irq%/*}/smp_affinity_list
+done
+for irq in /proc/irq/*/kgsl_3d0_irq
+do
+	[ -d $irq ] && echo 1 > ${irq%/*}/smp_affinity_list
+done
+
 # Enable deeper CPU idle states after boot on either kernel.
 if [ -e /sys/devices/system/cpu/qcom_lpm/parameters/sleep_disabled ]; then
 	echo 0 > /sys/devices/system/cpu/qcom_lpm/parameters/sleep_disabled
