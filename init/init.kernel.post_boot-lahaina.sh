@@ -213,7 +213,60 @@ else
 fi
 echo 1 > /sys/devices/system/cpu/cpufreq/policy7/schedutil/pl
 
-# configure bus-dcvs
+# configure bus-dcvs of newer kernels like the 5.4 devfreq monitors below.
+# The frequencies are in kHz here, not in MBps.
+bus_dcvs=/sys/devices/system/cpu/bus_dcvs
+if [ -d $bus_dcvs ]; then
+	for llccbw in $bus_dcvs/LLCC/*bwmon-llcc
+	do
+		echo "4577 7110 9155 12298 14236 15258" > $llccbw/mbps_zones
+		echo 4 > $llccbw/sample_ms
+		echo 80 > $llccbw/io_percent
+		echo 20 > $llccbw/hist_memory
+		echo 10 > $llccbw/hyst_length
+		echo 30 > $llccbw/down_thres
+		echo 0 > $llccbw/guard_band_mbps
+		echo 250 > $llccbw/up_scale
+		echo 1600 > $llccbw/idle_mbps
+		echo 806000 > $llccbw/max_freq
+		echo 40 > $llccbw/window_ms
+	done
+
+	for ddrbw in $bus_dcvs/DDR/*bwmon-ddr
+	do
+		if [ ${ddr_type:4:2} == $ddr_type4 ]; then
+			echo "1720 2086 2929 3879 5931 6515 8136" > $ddrbw/mbps_zones
+		elif [ ${ddr_type:4:2} == $ddr_type5 ]; then
+			echo "1720 2086 2929 3879 6515 7980 12191" > $ddrbw/mbps_zones
+		fi
+		echo 4 > $ddrbw/sample_ms
+		echo 80 > $ddrbw/io_percent
+		echo 20 > $ddrbw/hist_memory
+		echo 10 > $ddrbw/hyst_length
+		echo 30 > $ddrbw/down_thres
+		echo 0 > $ddrbw/guard_band_mbps
+		echo 250 > $ddrbw/up_scale
+		echo 1600 > $ddrbw/idle_mbps
+		echo 1708000 > $ddrbw/max_freq
+		echo 40 > $ddrbw/window_ms
+	done
+
+	# ipm_ceil is the former ratio_ceil
+	for memlat in $bus_dcvs/*/*memlat:*
+	do
+		[ -f $memlat/ipm_ceil ] || continue
+		case $memlat in
+			*:l3:gold)	echo 4000 > $memlat/ipm_ceil ;;
+			*:l3:prime)	echo 20000 > $memlat/ipm_ceil ;;
+			*:ddr:prime)	echo 25000 > $memlat/ipm_ceil ;;
+			*:ddrqos:prime)	echo 25000 > $memlat/ipm_ceil ;;
+			*:ddrqos:gold)	echo 50 > $memlat/ipm_ceil ;;
+			*)		echo 400 > $memlat/ipm_ceil ;;
+		esac
+	done
+fi
+
+# configure bus-dcvs of the 5.4 devfreq driver
 for device in /sys/devices/platform/soc
 do
 	for cpubw in $device/*cpu-cpu-llcc-bw/devfreq/*cpu-cpu-llcc-bw
