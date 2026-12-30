@@ -18,11 +18,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.NetworkCheck
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material.icons.filled.WifiTethering
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -59,6 +62,7 @@ import com.matrixx.diagnostics.data.DeviceControl
 import com.matrixx.diagnostics.data.GpuCollector
 import com.matrixx.diagnostics.data.KernelChoice
 import com.matrixx.diagnostics.data.KernelControls
+import com.matrixx.diagnostics.data.ProtectionControl
 import com.matrixx.diagnostics.data.VibrationControls
 import com.matrixx.diagnostics.data.VibrationStrength
 import com.matrixx.diagnostics.data.WifiMonitorStatus
@@ -75,6 +79,7 @@ private val DashboardSpacing = 12.dp
 
 private data class Capabilities(
     val controls: Map<DeviceControl, Int>,
+    val protection: Map<ProtectionControl, Int>,
     val vibration: VibrationStrength?,
     val schedulers: List<KernelChoice>,
     val tcp: KernelChoice?,
@@ -125,6 +130,7 @@ private fun DeviceSettingsScreen(
                 controls = DeviceControl.entries.mapNotNull { control ->
                     control.read()?.let { control to it }
                 }.toMap(),
+                protection = ProtectionControl.entries.associateWith { it.read(context) },
                 vibration = VibrationControls.read(),
                 schedulers = KernelControls.ioSchedulers(),
                 tcp = KernelControls.tcpAlgorithm(),
@@ -169,6 +175,9 @@ private fun DeviceSettingsScreen(
             )
             SystemControls(capabilities, release, !pending, onWifiMonitor) { choice, option ->
                 change { KernelControls.apply(choice, option) }
+            }
+            ProtectionControls(capabilities?.protection.orEmpty(), !pending) { control, value ->
+                change { control.write(context, value) }
             }
             ToolsMenu(onDiagnostics, onSakuraUpdates)
         }
@@ -383,6 +392,69 @@ private fun SystemControls(
         if (monitor.supported) {
             item { WifiMonitorPreference(monitor, onWifiMonitor) }
         }
+    }
+}
+
+@Composable
+private fun ProtectionControls(
+    values: Map<ProtectionControl, Int>,
+    enabled: Boolean,
+    onChange: (ProtectionControl, Int) -> Unit
+) {
+    if (values.isEmpty()) return
+    DeviceSection(R.string.device_group_protection) {
+        item {
+            ValueItem(
+                stringResource(R.string.device_locked_reboot), ProtectionControl.REBOOT, values,
+                enabled, Icons.Default.RestartAlt, onChange
+            ) { hours ->
+                if (hours == 0) stringResource(R.string.device_protection_off)
+                else stringResource(R.string.device_locked_reboot_hours, hours)
+            }
+        }
+        item {
+            ValueItem(
+                stringResource(R.string.device_usb_protection), ProtectionControl.USB, values,
+                enabled, Icons.Default.Usb, onChange
+            ) { mode ->
+                stringResource(
+                    when (mode) {
+                        1 -> R.string.device_usb_protection_locked
+                        2 -> R.string.device_usb_protection_always
+                        else -> R.string.device_protection_off
+                    }
+                )
+            }
+        }
+        item {
+            SwitchPreference(
+                title = stringResource(R.string.device_clean_links),
+                summary = stringResource(R.string.device_clean_links_summary),
+                checked = values[ProtectionControl.LINKS] == 1,
+                enabled = enabled,
+                icon = Icons.Default.Link,
+                iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                iconBackgroundColor = MaterialTheme.colorScheme.secondaryContainer,
+                onCheckedChange = { onChange(ProtectionControl.LINKS, if (it) 1 else 0) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ValueItem(
+    title: String,
+    control: ProtectionControl,
+    values: Map<ProtectionControl, Int>,
+    enabled: Boolean,
+    icon: ImageVector,
+    onChange: (ProtectionControl, Int) -> Unit,
+    label: @Composable (Int) -> String
+) {
+    val labels = control.values.map { label(it) }
+    val selected = labels[control.values.indexOf(values[control] ?: 0)]
+    ChoiceItem(title, KernelChoice(control.name, selected, labels), enabled, icon) { option ->
+        onChange(control, control.values[labels.indexOf(option)])
     }
 }
 

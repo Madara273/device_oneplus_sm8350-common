@@ -97,4 +97,13 @@
     <string name="device_wifi_network_beacons">Прийнято маячків</string>
     <string name="device_wifi_network_beacons_count">Маячків: %1$d</string>
     <string name="device_wifi_network_last_seen">Востаннє виявлено</string>
+    <string name="device_group_protection">Захист</string>
+    <string name="device_protection_off">Вимкнено</string>
+    <string name="device_locked_reboot">Перезапуск заблокованого телефона</string>
+    <string name="device_locked_reboot_hours">Через %1$d год</string>
+    <string name="device_usb_protection">USB лише для заряджання</string>
+    <string name="device_usb_protection_locked">Нові підключення на заблокованому екрані</string>
+    <string name="device_usb_protection_always">Завжди, без ADB і флешок</string>
+    <string name="device_clean_links">Очищати скопійовані посилання</string>
+    <string name="device_clean_links_summary">Прибирає мітки стеження (utm_, fbclid, gclid тощо), коли ви копіюєте посилання.</string>
 </resources>

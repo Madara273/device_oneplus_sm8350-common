@@ -98,4 +98,13 @@
     <string name="device_wifi_network_beacons">Received beacons</string>
     <string name="device_wifi_network_beacons_count">Beacons: %1$d</string>
     <string name="device_wifi_network_last_seen">Last seen</string>
+    <string name="device_group_protection">Protection</string>
+    <string name="device_protection_off">Off</string>
+    <string name="device_locked_reboot">Restart if left locked</string>
+    <string name="device_locked_reboot_hours">After %1$d h</string>
+    <string name="device_usb_protection">USB charging only</string>
+    <string name="device_usb_protection_locked">New connections on the locked screen</string>
+    <string name="device_usb_protection_always">Always, no ADB or USB drives</string>
+    <string name="device_clean_links">Clean copied links</string>
+    <string name="device_clean_links_summary">Removes tracking marks such as utm_, fbclid and gclid when you copy a link.</string>
 </resources>
