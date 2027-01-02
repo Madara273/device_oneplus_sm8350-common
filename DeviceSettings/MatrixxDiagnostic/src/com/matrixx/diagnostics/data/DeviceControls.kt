@@ -34,7 +34,7 @@ internal enum class DeviceControl(val key: String, path: String) {
     }.getOrDefault(false)
 }
 
-private fun devicePreferences(context: Context) = context.getSharedPreferences(
+internal fun devicePreferences(context: Context) = context.getSharedPreferences(
     context.packageName + "_preferences", Context.MODE_PRIVATE
 )
 

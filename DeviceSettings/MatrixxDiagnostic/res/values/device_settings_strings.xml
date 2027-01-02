@@ -107,4 +107,10 @@
     <string name="device_usb_protection_always">Always, no ADB or USB drives</string>
     <string name="device_clean_links">Clean copied links</string>
     <string name="device_clean_links_summary">Removes tracking marks such as utm_, fbclid and gclid when you copy a link.</string>
+    <string name="device_group_gpu">GPU</string>
+    <string name="device_gpu_mode">GPU mode</string>
+    <string name="device_gpu_economy">Economy, up to %1$d MHz</string>
+    <string name="device_gpu_normal">Normal, %1$d–%2$d MHz</string>
+    <string name="device_gpu_fast">Fast, from %1$d MHz</string>
+    <string name="device_gpu_custom">Custom, own limits</string>
 </resources>

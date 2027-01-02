@@ -18,10 +18,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.TouchApp
@@ -60,6 +63,9 @@ import com.matrixx.diagnostics.R
 import com.matrixx.diagnostics.data.CpuCollector
 import com.matrixx.diagnostics.data.DeviceControl
 import com.matrixx.diagnostics.data.GpuCollector
+import com.matrixx.diagnostics.data.GpuControls
+import com.matrixx.diagnostics.data.GpuLimits
+import com.matrixx.diagnostics.data.GpuMode
 import com.matrixx.diagnostics.data.KernelChoice
 import com.matrixx.diagnostics.data.KernelControls
 import com.matrixx.diagnostics.data.ProtectionControl
@@ -83,7 +89,8 @@ private data class Capabilities(
     val vibration: VibrationStrength?,
     val schedulers: List<KernelChoice>,
     val tcp: KernelChoice?,
-    val canChangeTcp: Boolean
+    val canChangeTcp: Boolean,
+    val gpu: GpuLimits?
 )
 
 @Composable
@@ -134,7 +141,8 @@ private fun DeviceSettingsScreen(
                 vibration = VibrationControls.read(),
                 schedulers = KernelControls.ioSchedulers(),
                 tcp = KernelControls.tcpAlgorithm(),
-                canChangeTcp = KernelControls.isTcpControlReady()
+                canChangeTcp = KernelControls.isTcpControlReady(),
+                gpu = GpuControls.read(context)
             )
         }
     }
@@ -173,6 +181,14 @@ private fun DeviceSettingsScreen(
                 onSwitchChange = { control, value -> change { control.write(context, value) } },
                 onVibrationChange = { quarters -> change { VibrationControls.write(context, quarters) } }
             )
+            capabilities?.gpu?.let { gpu ->
+                GpuSection(
+                    limits = gpu,
+                    enabled = !pending,
+                    onModeChange = { mode -> change { GpuControls.applyMode(context, gpu, mode) } },
+                    onLimitsChange = { max, min -> change { GpuControls.apply(max, min) } }
+                )
+            }
             SystemControls(capabilities, release, !pending, onWifiMonitor) { choice, option ->
                 change { KernelControls.apply(choice, option) }
             }
@@ -348,6 +364,49 @@ private fun HardwareControls(
         )
         if (vibration != null) {
             item { VibrationSlider(vibration, enabled, onVibrationChange) }
+        }
+    }
+}
+
+@Composable
+private fun GpuSection(
+    limits: GpuLimits,
+    enabled: Boolean,
+    onModeChange: (GpuMode) -> Unit,
+    onLimitsChange: (max: Int, min: Int) -> Unit
+) {
+    val clocks = limits.clocks
+    val middle = GpuControls.middle(clocks)
+    val modes = listOf(
+        stringResource(R.string.device_gpu_economy, clocks[middle]),
+        stringResource(R.string.device_gpu_normal, clocks.last(), clocks.first()),
+        stringResource(R.string.device_gpu_fast, clocks[middle]),
+        stringResource(R.string.device_gpu_custom)
+    )
+    val labels = clocks.map { stringResource(R.string.device_clock_mhz, it) }
+    DeviceSection(R.string.device_group_gpu) {
+        item {
+            ChoiceItem(
+                stringResource(R.string.device_gpu_mode),
+                KernelChoice("gpu_mode", modes[limits.mode.ordinal], modes),
+                enabled, Icons.Default.Speed
+            ) { option -> onModeChange(GpuMode.entries[modes.indexOf(option)]) }
+        }
+        if (limits.mode == GpuMode.CUSTOM) {
+            item {
+                ChoiceItem(
+                    stringResource(R.string.gpu_clock_min),
+                    KernelChoice("gpu_min", labels[limits.min], labels.drop(limits.max).asReversed()),
+                    enabled, Icons.Default.KeyboardArrowDown
+                ) { option -> onLimitsChange(limits.max, labels.indexOf(option)) }
+            }
+            item {
+                ChoiceItem(
+                    stringResource(R.string.gpu_clock_max),
+                    KernelChoice("gpu_max", labels[limits.max], labels.take(limits.min + 1)),
+                    enabled, Icons.Default.KeyboardArrowUp
+                ) { option -> onLimitsChange(labels.indexOf(option), limits.min) }
+            }
         }
     }
 }

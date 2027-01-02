@@ -106,4 +106,10 @@
     <string name="device_usb_protection_always">Завжди, без ADB і флешок</string>
     <string name="device_clean_links">Очищати скопійовані посилання</string>
     <string name="device_clean_links_summary">Прибирає мітки стеження (utm_, fbclid, gclid тощо), коли ви копіюєте посилання.</string>
+    <string name="device_group_gpu">Графіка (GPU)</string>
+    <string name="device_gpu_mode">Режим GPU</string>
+    <string name="device_gpu_economy">Економний, до %1$d МГц</string>
+    <string name="device_gpu_normal">Звичайний, %1$d–%2$d МГц</string>
+    <string name="device_gpu_fast">Швидкий, від %1$d МГц</string>
+    <string name="device_gpu_custom">Власний, свої межі</string>
 </resources>
